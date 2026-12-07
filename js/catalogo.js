@@ -53,6 +53,10 @@ function inicio(list){
   const atalhos=CATS.filter(c=>ALL.some(p=>p.cat===c.id)).map(c=>`<button class="p-go" data-goto="${esc(c.id)}"><b>${esc(c.nome)}</b><span>${plural(ALL.filter(p=>p.cat===c.id).length,'produto','produtos')} →</span></button>`).join('');
   return (dest.length?dest:list.slice(0,12)).map(card).join('')+`<div class="p-gos"><h3>Veja tudo por categoria</h3><div>${atalhos}</div></div>`;
 }
+function secoes(list,ok){   // aba dividida em partes (ex.: Doces de Leite / Cocadas)
+  if(!ok||!list.some(p=>p.sec))return list.map(card).join('');
+  const g=[];list.forEach(p=>{const n=p.sec||'Outros';let x=g.find(y=>y.n===n);if(!x)g.push(x={n,l:[]});x.l.push(p)});
+  return g.map(x=>`<h3 class="p-sec">${esc(x.n)}<span>${plural(x.l.length,'produto','produtos')}</span></h3>`+x.l.map(card).join('')).join('')}
 function render(){
   const nq=norm(q).trim(),c=cur?cat(cur):null;
   let list=ALL.filter(p=>!cur||p.cat===cur);
@@ -65,7 +69,7 @@ function render(){
   $('pTitle').textContent=nq?`Resultados para “${q.trim()}”`:(c?c.nome:(destaque?'Destaques':'Todos os produtos'));
   $('pCount').textContent=destaque?'Escolha uma categoria para ver todos os produtos':(list.length?plural(list.length,'produto','produtos'):'');
   $('pGrid').style.display=view==='list'&&list.length?'block':'';
-  $('pGrid').innerHTML=list.length?(view==='list'?table(list,!cur&&!nq&&!so):(!cur&&!nq?inicio(list):list.map(card).join(''))):`<div class="p-empty"><h4>${nq?'Nada encontrado':esc(c?c.nome:'Catálogo')+' em preparação'}</h4><p>${nq?'Tente outra palavra ou escolha uma categoria.':'Estamos preparando esta seleção. Em breve os produtos aparecem aqui.'}</p></div>`;
+  $('pGrid').innerHTML=list.length?(view==='list'?table(list,!cur&&!nq&&!so):(!cur&&!nq?inicio(list):secoes(list,!nq&&!so))):`<div class="p-empty"><h4>${nq?'Nada encontrado':esc(c?c.nome:'Catálogo')+' em preparação'}</h4><p>${nq?'Tente outra palavra ou escolha uma categoria.':'Estamos preparando esta seleção. Em breve os produtos aparecem aqui.'}</p></div>`;
   document.querySelectorAll('#chips .chip').forEach(b=>b.classList.toggle('on',b.dataset.cat===cur&&!nq));
 }
 function pick(id,scroll){cur=id||'';render();setHash(cur);if(scroll)$('produtos').scrollIntoView({behavior:'smooth'});const ch=document.querySelector(`#chips [data-cat="${cur}"]`);if(ch)ch.scrollIntoView({block:'nearest',inline:'center'})}
