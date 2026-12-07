@@ -242,8 +242,12 @@ let sure=false;$('ctClear').onclick=()=>{if(!sure){sure=true;$('ctClear').textCo
 $('mMinus').onclick=()=>$('mQty').value=Math.max(1,(+$('mQty').value||1)-1);$('mPlus').onclick=()=>$('mQty').value=(+$('mQty').value||0)+1;
 $('mAdd').onclick=()=>{if(!open)return;setQ(open.id,Math.max(1,+$('mQty').value||1));flash('✓ '+open.nome+' no pedido');$('mAdd').textContent='✓ ATUALIZAR PEDIDO'};
 // dados do cliente lembrados neste aparelho
-const FK='mlg-cliente';try{const c=JSON.parse(localStorage.getItem(FK)||'{}');['cNome','cEnd','cTel','cCid'].forEach(k=>{if(c[k])$(k).value=c[k]})}catch(e){}
-function saveClient(){try{const c={};['cNome','cEnd','cTel','cCid'].forEach(k=>c[k]=$(k).value.trim());localStorage.setItem(FK,JSON.stringify(c))}catch(e){}}
+const ent=()=>(document.querySelector('input[name=cEnt]:checked')||{}).value||'endereco';
+function paintEnt(){const e=ent()==='escola';$('lEsc').hidden=!e;$('lEnd').hidden=e;$('cEsc').required=e;$('cEnd').required=!e}
+document.querySelectorAll('input[name=cEnt]').forEach(r=>r.addEventListener('change',()=>{paintEnt();saveClient()}));
+const FK='mlg-cliente';try{const c=JSON.parse(localStorage.getItem(FK)||'{}');['cNome','cEnd','cTel','cCid','cEsc'].forEach(k=>{if(c[k])$(k).value=c[k]});if(c.ent){const r=document.querySelector(`input[name=cEnt][value="${c.ent}"]`);if(r)r.checked=true}}catch(e){}
+paintEnt();
+function saveClient(){try{const c={ent:ent()};['cNome','cEnd','cTel','cCid','cEsc'].forEach(k=>c[k]=$(k).value.trim());localStorage.setItem(FK,JSON.stringify(c))}catch(e){}}
 // vendedor do link (?v=fernando) — fica lembrado
 if(V){fetch(new URL('../api/vendedor/'+encodeURIComponent(V),location.href)).then(r=>r.ok?r.json():null).then(j=>{
  if(j&&j.expirado){if(j.bloquear){linkExpirado()}else{V='';try{localStorage.removeItem('mlg-vend-'+D.pasta)}catch(e){}}return}
@@ -251,11 +255,11 @@ if(V){fetch(new URL('../api/vendedor/'+encodeURIComponent(V),location.href)).the
 function localText(){const c=client();const T=totals();const L=[`*NOVO PEDIDO* — ${D.empresa}`,''];for(const[id,q]of Object.entries(cart)){const p=PK(id),sb=kp(id)[1];if(!p)continue;L.push(`• ${q}x ${p.nome}${sb?' — '+sb:''}${p.emb?' ('+p.emb+')':''} — ${p.preco!=null?brl(p.preco)+(p.unid?'/'+p.unid:'')+' = '+brl(p.preco*q):'sob consulta'}`)}
   combos().filter(c=>c.valor).forEach(c=>L.push(`🔥 Promoção ${c.p.nome}: ${comboTxt(c.p)}: − ${brl(c.valor)}`));
   brindes().filter(b=>b.ganhou).forEach(b=>L.push(`🎁 Brinde: ${b.ganhou>1?b.ganhou+'x ':''}${b.pr.brinde} (${b.pr.titulo})`));
-  L.push('',`*Total estimado: ${brl(T.t)}*`+(T.ask?' + itens sob consulta':''));if(T.kg)L.push('_Itens por kg: valor final conforme o peso._');L.push('',`*Cliente:* ${c.nome}`);[['Endereço',c.endereco],['Bairro/cidade',c.cidade],['Telefone',c.telefone],['Observação',c.obs]].forEach(([k,v])=>{if(v)L.push(`*${k}:* ${v}`)});if(sellerName)L.push('',`Vendedor: ${sellerName}`);return L.join('\n')}
+  L.push('',`*Total estimado: ${brl(T.t)}*`+(T.ask?' + itens sob consulta':''));if(T.kg)L.push('_Itens por kg: valor final conforme o peso._');L.push('',`*Cliente:* ${c.nome}`);[['Entrega',c.endereco],['Bairro/cidade',c.cidade],['Telefone',c.telefone],['Observação',c.obs]].forEach(([k,v])=>{if(v)L.push(`*${k}:* ${v}`)});L.push('*Pagamento:* a combinar pelo WhatsApp');if(sellerName)L.push('',`Vendedor: ${sellerName}`);return L.join('\n')}
 function linkExpirado(){const d=document.createElement('div');d.id='expirado';d.style.cssText='position:fixed;inset:0;z-index:500;background:#080808f2;display:grid;place-items:center;padding:24px;text-align:center';
  d.innerHTML=`<div style="max-width:420px;border:1px solid #ffd21a;border-radius:24px;padding:30px 24px;background:#111"><img src="${esc(D.imgs.logo)}" alt="" style="width:90px;margin:0 auto 12px;display:block"><h2 style="font:30px Georgia,serif;color:#fff;margin:0 0 10px">Link indisponível</h2><p style="color:#ccc;line-height:1.5;margin:0 0 18px">Este link de pedidos não está mais ativo. Fale com a ${esc(D.empresa)} para receber o catálogo atualizado.</p>${D.whatsapp?`<a class="btn" style="display:inline-block;text-decoration:none" href="https://wa.me/${esc(D.whatsapp)}?text=${encodeURIComponent('Olá! Quero receber o catálogo da '+D.empresa+'.')}" target="_blank" rel="noopener">💬 Falar com a ${esc(D.empresa)}</a>`:''}</div>`;
  document.body.appendChild(d);document.body.style.overflow='hidden';cart={};saveCart()}
-function client(){return{nome:$('cNome').value.trim(),endereco:$('cEnd').value.trim(),telefone:$('cTel').value.trim(),cidade:$('cCid').value.trim(),obs:$('cObs').value.trim()}}
+function client(){const esc=ent()==='escola';return{nome:$('cNome').value.trim(),entrega:esc?'escola':'endereco',escola:esc?$('cEsc').value.trim():'',endereco:esc?($('cEsc').value.trim()?'Na escola: '+$('cEsc').value.trim():''):$('cEnd').value.trim(),telefone:$('cTel').value.trim(),cidade:$('cCid').value.trim(),obs:$('cObs').value.trim()}}
 let sent=false,bodyBackup=null;
 function restoreCartUI(){if(bodyBackup){$('ctBody').replaceChildren(...bodyBackup);bodyBackup=null;$('ctFoot').hidden=false}}
 function showDone(numero,url,dest){bodyBackup=[...$('ctBody').childNodes];sent=true;$('ctFoot').hidden=true;
@@ -263,7 +267,7 @@ function showDone(numero,url,dest){bodyBackup=[...$('ctBody').childNodes];sent=t
   $('doneBack').onclick=closeCart}
 $('ctSend').onclick=async()=>{
   const c=client();$('cErr').hidden=true;
-  const falta=!c.nome?['cNome','seu nome']:!c.endereco?['cEnd','o endereço de entrega']:!c.cidade?['cCid','o bairro e a cidade']:null;if(falta){$('cErr').textContent='Informe '+falta[1]+' para enviar o pedido.';$('cErr').hidden=false;$(falta[0]).focus();return}
+  const falta=!c.nome?['cNome','seu nome']:!c.endereco?(c.entrega==='escola'?['cEsc','o nome da escola']:['cEnd','o endereço de entrega']):!c.cidade?['cCid','o bairro e a cidade']:null;if(falta){$('cErr').textContent='Informe '+falta[1]+' para enviar o pedido.';$('cErr').hidden=false;$(falta[0]).focus();return}
   saveClient();$('ctSend').disabled=true;$('ctSend').textContent='Enviando…';
   const win=window.open('','_blank');   // abre já no clique (evita bloqueio de pop-up)
   let numero=null,num=D.whatsapp||'',texto=null,dest='';

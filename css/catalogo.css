@@ -153,6 +153,12 @@
 .cform label{min-width:0}.cform input,.cform textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid #5d4a00;background:#151515;color:#fff;border-radius:12px;padding:11px 12px;font:15px Arial,sans-serif;outline:0;resize:vertical}
 .cform input:focus,.cform textarea:focus{border-color:var(--gold)}
 .cform .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cform [hidden]{display:none!important}.cform .ent{display:grid;gap:7px}.cform .ent>span{font-size:11px;font-weight:1000;letter-spacing:1.5px;color:var(--gold)}
+.cform .ent .ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cform .ent .ops label{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #5d4a00;background:#151515;color:#fff;border-radius:12px;padding:12px 8px;font-size:14px;letter-spacing:0;font-weight:800;cursor:pointer;text-align:center}
+.cform .ent .ops input{width:auto;accent-color:#ffd21a;margin:0}
+.cform .ent .ops label:has(input:checked){border-color:var(--gold);background:#2a2200;color:var(--gold)}
+.cform .paynote{margin:2px 0 0;padding:10px 12px;border-radius:12px;background:#0f2a17;border:1px solid #2f7d3c;color:#cdeed5;font-size:13px;line-height:1.45}
 .ct-foot{padding:14px 20px 18px;border-top:1px solid #3a2f00;background:#101010;display:grid;gap:8px}
 .ct-total{display:flex;justify-content:space-between;align-items:baseline}
 .ct-total span{color:#bbb;font-size:13px}.ct-total b{font:700 30px Georgia,serif;color:var(--gold);font-variant-numeric:tabular-nums}

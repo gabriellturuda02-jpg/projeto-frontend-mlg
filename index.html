@@ -55,10 +55,13 @@
     <div class="seller" id="ctSeller" hidden></div>
     <form class="cform" id="ctForm" hidden autocomplete="on">
       <label for="cNome">SEU NOME *<input id="cNome" name="name" autocomplete="name" required placeholder="Ex.: Maria Souza"></label>
-      <label for="cEnd">ENDEREÇO DE ENTREGA *<input id="cEnd" name="street-address" autocomplete="street-address" required placeholder="Rua, número e complemento"></label>
+      <div class="ent" role="radiogroup" aria-label="Onde quer receber"><span>ONDE QUER RECEBER? *</span><div class="ops"><label><input type="radio" name="cEnt" value="endereco" checked> 🏠 No meu endereço</label><label><input type="radio" name="cEnt" value="escola"> 🏫 Na escola</label></div></div>
+      <label for="cEsc" id="lEsc" hidden>NOME DA ESCOLA *<input id="cEsc" placeholder="Ex.: EE Prof. João da Silva"></label>
+      <label for="cEnd" id="lEnd">ENDEREÇO DE ENTREGA *<input id="cEnd" name="street-address" autocomplete="street-address" required placeholder="Rua, número e complemento"></label>
       <div class="two"><label for="cCid">BAIRRO / CIDADE *<input id="cCid" required placeholder="Ex.: Mooca, São Paulo"></label>
       <label for="cTel">TELEFONE<input id="cTel" name="tel" autocomplete="tel" inputmode="tel" placeholder="(11) 90000-0000"></label></div>
-      <label for="cObs">OBSERVAÇÃO<textarea id="cObs" rows="2" placeholder="Ex.: entrega pela manhã, pagamento no Pix"></textarea></label>
+      <label for="cObs">OBSERVAÇÃO<textarea id="cObs" rows="2" placeholder="Ex.: entregar pela manhã, procurar na secretaria"></textarea></label>
+      <p class="paynote">💬 Ao enviar, o pedido vai direto para o nosso WhatsApp. A <b>forma de pagamento</b> a gente combina com você por lá.</p>
       <div class="cerr" id="cErr" hidden></div>
     </form>
   </div>
