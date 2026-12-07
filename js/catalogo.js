@@ -83,12 +83,16 @@ if(D.aviso){$('notice').textContent=D.aviso;$('notice').hidden=false}
 $('pDate').textContent='Tabela atualizada em '+D.gerado_em+'.';
 
 /* ---------- novidades (cards andando) ---------- */
-let novs=ALL.filter(p=>p.novo);
+let novs=(()=>{const g=CATS.map(c=>ALL.filter(p=>p.cat===c.id&&!p.falta&&!p.ex)).filter(a=>a.length),out=[];   // todos os produtos, alternando as abas
+  for(let i=0;g.some(a=>i<a.length);i++)g.forEach(a=>{if(a[i])out.push(a[i])});return out})();
 if(novs.length){
-  const one=novs.map(p=>`<article class="nov-card" data-open="${esc(p.id)}"><div class="nov-photo" style="--img:url('${abs(img(p))}')"></div><div class="nov-copy"><div class="tag">NOVIDADE • ${esc(cat(p.cat).nome)}</div><h3>${esc(p.nome)}</h3><p>${esc(p.desc||p.emb||'')}</p><span class="nov-btn">VER NOVIDADE →</span></div></article>`).join('');
+  const one=novs.map(p=>`<article class="nov-card" data-open="${esc(p.id)}"><div class="nov-photo" data-img="${esc(img(p))}"></div><div class="nov-copy"><div class="tag">${p.novo?'NOVIDADE • ':''}${esc(cat(p.cat).nome)}</div><h3>${esc(p.nome)}</h3><p>${esc(p.desc||p.emb||'')}</p><span class="nov-btn">${p.preco!=null?brl(p.preco)+' • ':''}VER PRODUTO →</span></div></article>`).join('');
   let set=one;while((set.match(/nov-card/g)||[]).length<6)set+=one;
-  $('novRail').innerHTML=set+set;$('novRail').style.animationDuration=Math.max(40,(set.match(/nov-card/g)||[]).length*7)+'s';
-  $('novRail').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openP(o.dataset.open)});
+  $('novRail').innerHTML=set+set;$('novRail').style.animationDuration=Math.max(40,(set.match(/nov-card/g)||[]).length*6)+'s';
+  // as fotos só carregam quando o card chega perto da tela (economiza internet no celular)
+  const ph=[...document.querySelectorAll('#novRail .nov-photo[data-img]')],put=el=>{if(el.dataset.img){el.style.setProperty('--img',`url('${el.dataset.img}')`);delete el.dataset.img}};
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){put(e.target);io.unobserve(e.target)}}),{root:$('novRail').parentElement,rootMargin:'0px 1200px'});ph.forEach(el=>io.observe(el))}else ph.forEach(put);
+$('novRail').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openP(o.dataset.open)});
 }else{$('novidades').hidden=true;$('navNov').hidden=true}
 
 /* ---------- detalhe ---------- */
