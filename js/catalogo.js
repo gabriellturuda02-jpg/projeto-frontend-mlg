@@ -53,10 +53,14 @@ function inicio(list){
   const atalhos=CATS.filter(c=>ALL.some(p=>p.cat===c.id)).map(c=>`<button class="p-go" data-goto="${esc(c.id)}"><b>${esc(c.nome)}</b><span>${plural(ALL.filter(p=>p.cat===c.id).length,'produto','produtos')} →</span></button>`).join('');
   return (dest.length?dest:list.slice(0,12)).map(card).join('')+`<div class="p-gos"><h3>Veja tudo por categoria</h3><div>${atalhos}</div></div>`;
 }
-function secoes(list,ok){   // aba dividida em partes (ex.: Doces de Leite / Cocadas)
+function secoes(list,ok){   // aba dividida em partes (ex.: Doces de Leite / Cocadas / Geleias...)
   if(!ok||!list.some(p=>p.sec))return list.map(card).join('');
-  const g=[];list.forEach(p=>{const n=p.sec||'Outros';let x=g.find(y=>y.n===n);if(!x)g.push(x={n,l:[]});x.l.push(p)});
-  return g.map(x=>`<h3 class="p-sec">${esc(x.n)}<span>${plural(x.l.length,'produto','produtos')}</span></h3>`+x.l.map(card).join('')).join('')}
+  const ordem=(cur&&cat(cur).secoes)||[],pos=n=>{const i=ordem.findIndex(o=>norm(o)===norm(n));return i<0?99:i};
+  const g=[];list.forEach(p=>{const n=p.sec||'Outros';let x=g.find(y=>norm(y.n)===norm(n));if(!x)g.push(x={n,l:[]});x.l.push(p)});
+  g.sort((a,b)=>pos(a.n)-pos(b.n));
+  const nav=g.length>1?`<nav class="p-subs" aria-label="Partes desta aba">${g.map((x,i)=>`<button type="button" data-sub="sub-${i}">${esc(x.n)} <small>${x.l.length}</small></button>`).join('')}</nav>`:'';
+  return nav+g.map((x,i)=>`<h3 class="p-sec" id="sub-${i}">${esc(x.n)}<span>${plural(x.l.length,'produto','produtos')}</span></h3>`+x.l.map(card).join('')).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(!b)return;const h=document.getElementById(b.dataset.sub);if(h){const y=h.getBoundingClientRect().top+scrollY-110;scrollTo({top:y,behavior:'smooth'})}});
 function render(){
   const nq=norm(q).trim(),c=cur?cat(cur):null;
   let list=ALL.filter(p=>!cur||p.cat===cur);
