@@ -24,7 +24,7 @@ function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+l
 $('logo').src=D.imgs.logo;$('heroBg').style.backgroundImage=`url("${D.imgs.hero}")`;$('storyPic').style.backgroundImage=`url("${D.imgs.historia}")`;
 
 /* ---------- categorias (cards) ---------- */
-$('rail').innerHTML=CATS.map(c=>`<article class="card" data-cat="${esc(c.id)}"><div class="photo" style="background-image:url('${c.img}')"></div><div class="card-foot"><h3${c.nome.length>18?' style="font-size:clamp(19px,2vw,23px)"':''}>${esc(c.nome)}</h3><p>${esc(c.chamada)}</p><button class="mini">VER PRODUTOS →</button></div></article>`).join('');
+$('rail').innerHTML=CATS.map(c=>`<article class="card" data-cat="${esc(c.id)}"><div class="photo" style="background-image:url('${c.img}')"></div><div class="card-foot"><h3${c.nome.length>18?' style="font-size:20px;line-height:1.15"':''}>${esc(c.nome)}</h3><p>${esc(c.chamada)}</p><button class="mini">VER PRODUTOS →</button></div></article>`).join('');
 const rail=$('rail');
 $('next').onclick=()=>rail.scrollBy({left:350,behavior:'smooth'});$('prev').onclick=()=>rail.scrollBy({left:-350,behavior:'smooth'});
 let down=null,moved=false;
