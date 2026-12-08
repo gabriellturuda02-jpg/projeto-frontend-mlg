@@ -98,8 +98,11 @@ if(novs.length){
   let set=one;while((set.match(/nov-card/g)||[]).length<6)set+=one;
   $('novRail').innerHTML=set+set;$('novRail').style.animationDuration=Math.max(40,(set.match(/nov-card/g)||[]).length*6)+'s';
   // as fotos só carregam quando o card chega perto da tela (economiza internet no celular)
-  const ph=[...document.querySelectorAll('#novRail .nov-photo[data-img]')],put=el=>{if(el.dataset.img){el.style.setProperty('--img',`url('${el.dataset.img}')`);delete el.dataset.img}};
-  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){put(e.target);io.unobserve(e.target)}}),{root:$('novRail').parentElement,rootMargin:'0px 1200px'});ph.forEach(el=>io.observe(el))}else ph.forEach(put);
+  // endereço absoluto: a variável --img é usada num CSS que pode estar em outra pasta
+  let ph=[...document.querySelectorAll('#novRail .nov-photo[data-img]')];
+  const put=el=>{if(el.dataset.img){el.style.setProperty('--img',`url('${new URL(el.dataset.img,document.baseURI).href}')`);delete el.dataset.img}};
+  const perto=()=>{const W=innerWidth;ph=ph.filter(el=>{const r=el.getBoundingClientRect();if(r.right>-W&&r.left<W*2.5){put(el);return false}return true});if(!ph.length)clearInterval(tm)};
+  const tm=setInterval(perto,600);perto();
 $('novRail').addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openP(o.dataset.open)});
 }else{$('novidades').hidden=true;$('navNov').hidden=true}
 
