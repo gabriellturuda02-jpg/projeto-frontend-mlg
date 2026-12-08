@@ -83,7 +83,7 @@ let st;$('topSearch').addEventListener('input',e=>{q=e.target.value;clearTimeout
 $('vCards').onclick=()=>setView('cards');$('vList').onclick=()=>setView('list');$('sort').onchange=render;
 try{const v=localStorage.getItem('mlg-vista');if(v==='list')view='list'}catch(e){}
 if(view==='list'){$('vList').classList.add('on');$('vCards').classList.remove('on')}
-if(D.pdf){$('pdfBtn').href=D.pdf;$('pdfBtn').hidden=false}
+/* botão da tabela em PDF desligado a pedido (o PDF continua sendo gerado) */
 if(PROMOS.length){$('promos').hidden=false;$('promos').innerHTML=PROMOS.map(pr=>`<div class="promo"><span class="ic">🎁</span><div><b>${esc(pr.titulo)}</b><small>${esc(pr.descricao||('Ganhe: '+pr.brinde))}</small></div></div>`).join('')}
 // itens em falta não ficam no carrinho
 Object.keys(cart).forEach(k=>{const pp=PK(k),sb=kp(k)[1];if(!pp||pp.falta||(pp.sabores?!pp.sabores.includes(sb):!!sb))delete cart[k]});
