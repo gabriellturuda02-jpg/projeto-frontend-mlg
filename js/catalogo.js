@@ -17,7 +17,9 @@ const priceTxt=p=>p.preco!=null?brl(p.preco)+unit(p.unid):'Sob consulta';
 const plural=(n,s,p)=>n+' '+(n===1?s:p);
 const PROMOS=D.promos||[];const CART=D.carrinho!==false;const CK='mlg-carrinho-'+D.pasta;let cart={};try{cart=JSON.parse(localStorage.getItem(CK)||'{}')||{}}catch(e){}
 let V='';if(D.vend)try{V=(new URLSearchParams(location.search).get('v')||'').toLowerCase().replace(/[^a-z0-9-]/g,'');const VK='mlg-vend-'+D.pasta;if(V)localStorage.setItem(VK,V);else V=localStorage.getItem(VK)||''}catch(e){}
-let sellerName='';
+let sellerName='',waNum='';
+function waFab(){const n=(waNum||D.whatsapp||'').replace(/\D/g,'');const a=$('waFab');if(!n){a.hidden=true;return}a.href='https://wa.me/'+n+'?text='+encodeURIComponent('Olá! Vim pelo catálogo da '+(D.empresa||'Comércio MLG')+' e queria tirar uma dúvida.')}
+setTimeout(waFab,0);setInterval(waFab,3000);
 function setHash(h){try{history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}}
 
 /* imagens fixas */
@@ -38,7 +40,7 @@ let cur='',q='';
 $('chips').innerHTML=`<button class="chip on" data-cat="">TODOS (${ALL.length})</button>`+CATS.map(c=>`<button class="chip" data-cat="${esc(c.id)}">${esc(c.nome)} (${ALL.filter(p=>p.cat===c.id).length})</button>`).join('');
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){$('topSearch').value='';q='';pick(b.dataset.cat,false)}});
 const hay=p=>norm([p.nome,p.desc,p.emb,p.kw,p.cod,cat(p.cat).nome].join(' '));
-function card(p){return `<article class="prod${p.falta?' falta':''}" data-open="${esc(p.id)}" tabindex="0"><div class="prod-photo" style="--img:url('${esc(abs(img(p)))}')"><img src="${esc(img(p))}" alt="${esc(p.nome)}" loading="lazy" decoding="async"><span class="ptags">${p.falta?'<span class="ptag out">EM FALTA</span>':''}${!p.falta&&temPromo(p)?'<span class="ptag promo">🎁 PROMO</span>':''}${!p.falta&&p.combo?`<span class="ptag combo">🔥 ${esc(comboTxt(p).toUpperCase())}</span>`:''}${p.novo?'<span class="ptag new">NOVIDADE</span>':''}${p.ex?'<span class="ptag ex">EXEMPLO</span>':''}</span></div><div class="prod-copy"><small>${esc(cat(p.cat).nome)}</small><h4>${esc(p.nome)}</h4>${p.emb?`<div class="pk">${esc(p.emb)}</div>`:''}${p.sabores&&!p.falta?`<div class="nsab">${p.sabores.length} ${p.sabores.length>1?'sabores':'sabor'}</div>`:''}${p.combo&&!p.falta?`<div><span class="combo-l">🔥 Promoção: ${esc(comboTxt(p))}</span></div>`:''}<div class="price ${p.preco!=null?'':'ask'}"><b>${p.preco!=null?brl(p.preco):'Preço sob consulta'}</b><span>${p.preco!=null?esc(unit(p.unid)):''}</span></div>${CART?`<div class="addrow">${addCtl(p.id)}</div>`:''}</div></article>`}
+function card(p){return `<article class="prod${p.falta?' falta':''}" data-open="${esc(p.id)}" tabindex="0"><div class="prod-photo" style="--img:url('${esc(abs(img(p)))}')"><img src="${esc(img(p))}" alt="${esc(p.nome)}" loading="lazy" decoding="async"><span class="ptags">${p.falta?'<span class="ptag out">EM FALTA</span>':''}${!p.falta&&temPromo(p)?'<span class="ptag promo">🎁 PROMO</span>':''}${!p.falta&&p.combo?`<span class="ptag combo">🔥 ${esc(comboTxt(p).toUpperCase())}</span>`:''}${p.top?'<span class="ptag top">⭐ MAIS PEDIDO</span>':''}${p.novo?'<span class="ptag new">NOVIDADE</span>':''}${p.ex?'<span class="ptag ex">EXEMPLO</span>':''}</span></div><div class="prod-copy"><small>${esc(cat(p.cat).nome)}</small><h4>${esc(p.nome)}</h4>${p.emb?`<div class="pk">${esc(p.emb)}</div>`:''}${p.sabores&&!p.falta?`<div class="nsab">${p.sabores.length} ${p.sabores.length>1?'sabores':'sabor'}</div>`:''}${p.combo&&!p.falta?`<div><span class="combo-l">🔥 Promoção: ${esc(comboTxt(p))}</span></div>`:''}<div class="price ${p.preco!=null?'':'ask'}"><b>${p.preco!=null?brl(p.preco):'Preço sob consulta'}</b><span>${p.preco!=null?esc(unit(p.unid)):''}</span></div>${CART?`<div class="addrow">${addCtl(p.id)}</div>`:''}</div></article>`}
 function table(list,grouped){
   const row=p=>`<tr class="row" data-open="${esc(p.id)}" tabindex="0"><td class="cod">${esc(p.cod||'')}</td><td>${esc(p.nome)}${p.emb?`<small class="em">${esc(p.emb)}</small>`:""}${p.falta?'<span class="tg ex" style="background:#5a1f1f;color:#ffd0d0">EM FALTA</span>':''}${!p.falta&&temPromo(p)?'<span class="tg" style="background:#ff6b2c;color:#fff">🎁 PROMO</span>':''}${p.novo?'<span class="tg">NOVO</span>':''}${p.ex?'<span class="tg ex">EXEMPLO</span>':''}</td><td>${esc(p.emb||'')}</td><td class="num">${p.preco!=null?brl(p.preco)+esc(unit(p.unid)):'Sob consulta'}</td>${CART?`<td class="addc">${p.falta?'<button class="mini-add off" disabled>Em falta</button>':p.sabores?`<button class="mini-add ${qtyOf(p.id)?'in':''}" data-pick="${esc(p.id)}">${qtyOf(p.id)?'✓ '+qtyOf(p.id):'Sabores'}</button>`:`<button class="mini-add ${cart[p.id]?'in':''}" data-add="${esc(p.id)}">${cart[p.id]?'✓ '+cart[p.id]:'+ Pedir'}</button>`}</td>`:''}</tr>`;
   let body='';
@@ -51,7 +53,7 @@ function setView(v){view=v;$('vCards').classList.toggle('on',v==='cards');$('vLi
 function inicio(list){
   const dest=list.filter(p=>p.novo).slice(0,16);
   const atalhos=CATS.filter(c=>ALL.some(p=>p.cat===c.id)).map(c=>`<button class="p-go" data-goto="${esc(c.id)}"><b>${esc(c.nome)}</b><span>${plural(ALL.filter(p=>p.cat===c.id).length,'produto','produtos')} →</span></button>`).join('');
-  return (dest.length?dest:list.slice(0,12)).map(card).join('')+`<div class="p-gos"><h3>Veja tudo por categoria</h3><div>${atalhos}</div></div>`;
+  return (dest.length?dest:list.slice(0,12)).map(card).join('');
 }
 function secoes(list,ok){   // aba dividida em partes (ex.: Doces de Leite / Cocadas / Geleias...)
   if(!ok||!list.some(p=>p.sec))return list.map(card).join('');
@@ -127,7 +129,8 @@ const C=D.contato,foot=['<div>🚚 <b>ATENDEMOS REVENDEDORES</b></div>','<div>�
 if(C.cidade)foot.push(`<div>📍 <b>${esc(C.cidade.toUpperCase())}</b></div>`);
 if(C.telefone)foot.push(`<div>📞 <b>${esc(C.telefone)}</b></div>`);
 if(C.email)foot.push(`<div>✉️ <b style="user-select:all">${esc(C.email)}</b></div>`);
-if(C.instagram)foot.push(`<div>📷 <b><a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">@${esc(C.instagram)}</a></b></div>`);
+const wn=(D.whatsapp||'').replace(/\D/g,'');
+foot.unshift(`<div class="foot-socialbox"><div class="foot-social">${C.instagram?`<a href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener" aria-label="Instagram @${esc(C.instagram)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zM12 0C8.7 0 8.3 0 7.1.1 2.7.3.3 2.7.1 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.2 4.4 2.6 6.8 7 7 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c4.4-.2 6.8-2.6 7-7 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.2-4.4-2.6-6.8-7-7C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 100 12.4 6.2 6.2 0 000-12.4zM12 16a4 4 0 110-8 4 4 0 010 8zm6.4-11.8a1.4 1.4 0 100 2.9 1.4 1.4 0 000-2.9z"/></svg></a>`:''}${wn?`<a href="https://wa.me/${wn}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.6l-.4-.2-3.8 1.2 1.2-3.7-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.8 0-5.9 4.9-10.7 10.8-10.7s10.8 4.8 10.8 10.7S21.9 26.4 16 26.4zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.6.2 2.2.1.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg></a>`:''}</div>`+(C.instagram?`<a class="foot-ig" href="https://instagram.com/${esc(C.instagram)}" target="_blank" rel="noopener">@${esc(C.instagram)}</a>`:'')+'</div>');
 if(C.horario)foot.push(`<div>🕒 <b>${esc(C.horario)}</b></div>`);
 foot.push(`<div><b>${esc((D.empresa||'COMÉRCIO MLG').toUpperCase())} • DESDE 1999</b></div>`);
 $('contato').innerHTML=foot.join('');
@@ -266,7 +269,7 @@ function saveClient(){try{const c={ent:ent()};['cNome','cEnd','cTel','cCid','cEs
 // vendedor do link (?v=fernando) — fica lembrado
 if(V){fetch(new URL('../api/vendedor/'+encodeURIComponent(V),location.href)).then(r=>r.ok?r.json():null).then(j=>{
  if(j&&j.expirado){if(j.bloquear){linkExpirado()}else{V='';try{localStorage.removeItem('mlg-vend-'+D.pasta)}catch(e){}}return}
- if(j&&j.nome){sellerName=j.nome;$('ctSeller').innerHTML='Seu pedido vai para <b>'+esc(j.nome)+'</b>, seu vendedor MLG.';$('ctSeller').hidden=false}}).catch(()=>{})}
+ if(j&&j.whatsapp)waNum=j.whatsapp;if(j&&j.nome){sellerName=j.nome;$('ctSeller').innerHTML='Seu pedido vai para <b>'+esc(j.nome)+'</b>, seu vendedor MLG.';$('ctSeller').hidden=false}}).catch(()=>{})}
 function localText(){const c=client();const T=totals();const L=[`*NOVO PEDIDO* — ${D.empresa}`,''];for(const[id,q]of Object.entries(cart)){const p=PK(id),sb=kp(id)[1];if(!p)continue;L.push(`• ${q}x ${p.nome}${sb?' ('+sb+')':''} — ${p.preco!=null?brl(p.preco*q):'sob consulta'}`)}
   combos().filter(c=>c.valor).forEach(c=>L.push(`🔥 Desconto ${c.p.nome} (${comboTxt(c.p)}): − ${brl(c.valor)}`));
   brindes().filter(b=>b.ganhou).forEach(b=>L.push(`🎁 Brinde: ${b.ganhou>1?b.ganhou+'x ':''}${b.pr.brinde} (${b.pr.titulo})`));
