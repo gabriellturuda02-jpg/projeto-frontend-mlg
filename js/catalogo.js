@@ -68,6 +68,7 @@ function render(){
   let list=ALL.filter(p=>!cur||p.cat===cur);
   if(nq)list=list.filter(p=>nq.split(/\s+/).every(w=>hay(p).includes(w)));
   const so=$('sort').value;
+  if(!so)list=[...list].sort((a,b)=>(b.top?1:0)-(a.top?1:0));   // mais pedidos primeiro (a ordem do resto não muda)
   if(so==='az')list=[...list].sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
   if(so==='menor'||so==='maior')list=[...list].sort((a,b)=>(a.preco==null)-(b.preco==null)||(so==='menor'?a.preco-b.preco:b.preco-a.preco));
   shown=list;
