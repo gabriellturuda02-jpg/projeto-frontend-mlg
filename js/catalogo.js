@@ -287,8 +287,7 @@ const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agos
 function prazo(){const hoje=new Date(),m=hoje.getMonth()+(D.prazo_meses||2),y=hoje.getFullYear()+Math.floor(m/12),mm=m%12,fer=feriados(y);
   let n=0,d=new Date(y,mm,1);for(;;d.setDate(d.getDate()+1)){const w=d.getDay();if(w&&w<6&&!fer.has(d.toDateString())&&++n===(D.prazo_dia_util||5))break}
   const nd=D.prazo_dia_util||5;return{txt:`Para o ${nd}º dia útil de ${MESES[mm]}*`,data:d.toLocaleDateString('pt-BR'),mes:MESES[mm]}}
-(()=>{const p=prazo();$('prazoTxt').textContent=p.txt;$('prazoNota').textContent=`*Pagamento em ${p.data} (${D.prazo_dia_util||5}º dia útil de ${p.mes}), sujeito à confirmação pelo WhatsApp.`})();
-const pag=()=>{const v=(document.querySelector('input[name=cPag]:checked')||{}).value||'Pix';if(v!=='prazo')return v;const p=prazo();return `${p.txt.replace('*','')} (${p.data})*`};
+const pag=()=>(document.querySelector('input[name=cPag]:checked')||{}).value||'Pix';
 function client(){const esc=ent()==='escola';return{pagamento:pag(),nome:$('cNome').value.trim(),entrega:esc?'escola':'endereco',escola:esc?$('cEsc').value.trim():'',endereco:esc?($('cEsc').value.trim()?'Na escola: '+$('cEsc').value.trim():''):$('cEnd').value.trim(),telefone:$('cTel').value.trim(),cidade:$('cCid').value.trim(),obs:$('cObs').value.trim()}}
 let sent=false,bodyBackup=null;
 function restoreCartUI(){if(bodyBackup){$('ctBody').replaceChildren(...bodyBackup);bodyBackup=null;$('ctFoot').hidden=false}}
