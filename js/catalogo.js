@@ -264,9 +264,10 @@ $('mAdd').onclick=()=>{if(!open)return;setQ(open.id,Math.max(1,+$('mQty').value|
 const ent=()=>(document.querySelector('input[name=cEnt]:checked')||{}).value||'endereco';
 function paintEnt(){const e=ent()==='escola';$('lEsc').hidden=!e;$('lEnd').hidden=e;$('cEsc').required=e;$('cEnd').required=!e}
 document.querySelectorAll('input[name=cEnt]').forEach(r=>r.addEventListener('change',()=>{paintEnt();saveClient()}));
-const FK='mlg-cliente';try{const c=JSON.parse(localStorage.getItem(FK)||'{}');['cNome','cEnd','cTel','cCid','cEsc'].forEach(k=>{if(c[k])$(k).value=c[k]});if(c.ent){const r=document.querySelector(`input[name=cEnt][value="${c.ent}"]`);if(r)r.checked=true}}catch(e){}
+document.querySelectorAll('input[name=cPag]').forEach(r=>r.addEventListener('change',()=>saveClient()));
+const FK='mlg-cliente';try{const c=JSON.parse(localStorage.getItem(FK)||'{}');['cNome','cEnd','cTel','cCid','cEsc'].forEach(k=>{if(c[k])$(k).value=c[k]});if(c.ent){const r=document.querySelector(`input[name=cEnt][value="${c.ent}"]`);if(r)r.checked=true}if(c.pag){const r=document.querySelector(`input[name=cPag][value="${c.pag}"]`);if(r)r.checked=true}}catch(e){}
 paintEnt();
-function saveClient(){try{const c={ent:ent()};['cNome','cEnd','cTel','cCid','cEsc'].forEach(k=>c[k]=$(k).value.trim());localStorage.setItem(FK,JSON.stringify(c))}catch(e){}}
+function saveClient(){try{const c={ent:ent(),pag:(document.querySelector('input[name=cPag]:checked')||{}).value};['cNome','cEnd','cTel','cCid','cEsc'].forEach(k=>c[k]=$(k).value.trim());localStorage.setItem(FK,JSON.stringify(c))}catch(e){}}
 // vendedor do link (?v=fernando) — fica lembrado
 if(V){fetch(new URL('../api/vendedor/'+encodeURIComponent(V),location.href)).then(r=>r.ok?r.json():null).then(j=>{
  if(j&&j.expirado){if(j.bloquear){linkExpirado()}else{V='';try{localStorage.removeItem('mlg-vend-'+D.pasta)}catch(e){}}return}
@@ -274,11 +275,21 @@ if(V){fetch(new URL('../api/vendedor/'+encodeURIComponent(V),location.href)).the
 function localText(){const c=client();const T=totals();const L=[`*NOVO PEDIDO* — ${D.empresa}`,''];for(const[id,q]of Object.entries(cart)){const p=PK(id),sb=kp(id)[1];if(!p)continue;L.push(`• ${q}x ${p.nome}${sb?' ('+sb+')':''} — ${p.preco!=null?brl(p.preco*q):'sob consulta'}`)}
   combos().filter(c=>c.valor).forEach(c=>L.push(`🔥 Desconto ${c.p.nome} (${comboTxt(c.p)}): − ${brl(c.valor)}`));
   brindes().filter(b=>b.ganhou).forEach(b=>L.push(`🎁 Brinde: ${b.ganhou>1?b.ganhou+'x ':''}${b.pr.brinde} (${b.pr.titulo})`));
-  L.push('',`*Total: ${brl(T.t)}*`+(T.ask?' + itens sob consulta':''));if(T.kg)L.push('_Itens por kg: valor final conforme o peso._');L.push('',`*Cliente:* ${c.nome}`);[['Entrega',c.endereco],['Bairro/cidade',c.cidade],['Telefone',c.telefone],['Observação',c.obs]].forEach(([k,v])=>{if(v)L.push(`*${k}:* ${v}`)});L.push('*Pagamento:* a combinar');if(sellerName)L.push('',`Vendedor: ${sellerName}`);return L.join('\n')}
+  L.push('',`*Total: ${brl(T.t)}*`+(T.ask?' + itens sob consulta':''));if(T.kg)L.push('_Itens por kg: valor final conforme o peso._');L.push('',`*Cliente:* ${c.nome}`);[['Entrega',c.endereco],['Bairro/cidade',c.cidade],['Telefone',c.telefone],['Observação',c.obs]].forEach(([k,v])=>{if(v)L.push(`*${k}:* ${v}`)});L.push(`*Pagamento:* ${c.pagamento||'a combinar'}`);if(sellerName)L.push('',`Vendedor: ${sellerName}`);return L.join('\n')}
 function linkExpirado(){const d=document.createElement('div');d.id='expirado';d.style.cssText='position:fixed;inset:0;z-index:500;background:#080808f2;display:grid;place-items:center;padding:24px;text-align:center';
  d.innerHTML=`<div style="max-width:420px;border:1px solid #ffd21a;border-radius:24px;padding:30px 24px;background:#111"><img src="${esc(D.imgs.logo)}" alt="" style="width:90px;margin:0 auto 12px;display:block"><h2 style="font:30px Georgia,serif;color:#fff;margin:0 0 10px">Link indisponível</h2><p style="color:#ccc;line-height:1.5;margin:0 0 18px">Este link de pedidos não está mais ativo. Fale com a ${esc(D.empresa)} para receber o catálogo atualizado.</p>${D.whatsapp?`<a class="btn" style="display:inline-block;text-decoration:none" href="https://wa.me/${esc(D.whatsapp)}?text=${encodeURIComponent('Olá! Quero receber o catálogo da '+D.empresa+'.')}" target="_blank" rel="noopener">💬 Falar com a ${esc(D.empresa)}</a>`:''}</div>`;
  document.body.appendChild(d);document.body.style.overflow='hidden';cart={};saveCart()}
-function client(){const esc=ent()==='escola';return{nome:$('cNome').value.trim(),entrega:esc?'escola':'endereco',escola:esc?$('cEsc').value.trim():'',endereco:esc?($('cEsc').value.trim()?'Na escola: '+$('cEsc').value.trim():''):$('cEnd').value.trim(),telefone:$('cTel').value.trim(),cidade:$('cCid').value.trim(),obs:$('cObs').value.trim()}}
+// ---- pagamento a prazo: Nº dia útil do mês daqui a N meses, recalculado sozinho todo mês ----
+function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+function feriados(y){const p=pascoa(y),dd=n=>{const x=new Date(p);x.setDate(x.getDate()+n);return x};
+  return new Set([[0,1],[3,21],[4,1],[8,7],[9,12],[10,2],[10,15],[10,20],[11,25]].map(([m,d])=>new Date(y,m,d)).concat([dd(-48),dd(-47),dd(-2),dd(60)]).map(x=>x.toDateString()))}
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function prazo(){const hoje=new Date(),m=hoje.getMonth()+(D.prazo_meses||2),y=hoje.getFullYear()+Math.floor(m/12),mm=m%12,fer=feriados(y);
+  let n=0,d=new Date(y,mm,1);for(;;d.setDate(d.getDate()+1)){const w=d.getDay();if(w&&w<6&&!fer.has(d.toDateString())&&++n===(D.prazo_dia_util||5))break}
+  const nd=D.prazo_dia_util||5;return{txt:`Para o ${nd}º dia útil de ${MESES[mm]}*`,data:d.toLocaleDateString('pt-BR'),mes:MESES[mm]}}
+(()=>{const p=prazo();$('prazoTxt').textContent=p.txt;$('prazoNota').textContent=`*Pagamento em ${p.data} (${D.prazo_dia_util||5}º dia útil de ${p.mes}), sujeito à confirmação pelo WhatsApp.`})();
+const pag=()=>{const v=(document.querySelector('input[name=cPag]:checked')||{}).value||'Pix';if(v!=='prazo')return v;const p=prazo();return `${p.txt.replace('*','')} (${p.data})*`};
+function client(){const esc=ent()==='escola';return{pagamento:pag(),nome:$('cNome').value.trim(),entrega:esc?'escola':'endereco',escola:esc?$('cEsc').value.trim():'',endereco:esc?($('cEsc').value.trim()?'Na escola: '+$('cEsc').value.trim():''):$('cEnd').value.trim(),telefone:$('cTel').value.trim(),cidade:$('cCid').value.trim(),obs:$('cObs').value.trim()}}
 let sent=false,bodyBackup=null;
 function restoreCartUI(){if(bodyBackup){$('ctBody').replaceChildren(...bodyBackup);bodyBackup=null;$('ctFoot').hidden=false}}
 function showDone(numero,url,dest){bodyBackup=[...$('ctBody').childNodes];sent=true;$('ctFoot').hidden=true;

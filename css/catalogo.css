@@ -170,6 +170,8 @@
 .cform .ent .ops label{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #5d4a00;background:#151515;color:#fff;border-radius:12px;padding:12px 8px;font-size:14px;letter-spacing:0;font-weight:800;cursor:pointer;text-align:center}
 .cform .ent .ops input{width:auto;accent-color:#ffd21a;margin:0}
 .cform .ent .ops label:has(input:checked){border-color:var(--gold);background:#2a2200;color:var(--gold)}
+.cform .ops4{grid-template-columns:1fr 1fr}.cform .ops4 .prazo{grid-column:1/-1}
+.cform .prazo-nota{color:#bbb;font-size:12px;line-height:1.4}
 .cform .paynote{margin:2px 0 0;padding:10px 12px;border-radius:12px;background:#0f2a17;border:1px solid #2f7d3c;color:#cdeed5;font-size:13px;line-height:1.45}
 .ct-foot{padding:14px 20px 18px;border-top:1px solid #3a2f00;background:#101010;display:grid;gap:8px}
 .ct-total{display:flex;justify-content:space-between;align-items:baseline}
