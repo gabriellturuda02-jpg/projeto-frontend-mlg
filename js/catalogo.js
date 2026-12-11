@@ -272,7 +272,7 @@ function saveClient(){try{const c={ent:ent(),pag:(document.querySelector('input[
 if(V){fetch(new URL('../api/vendedor/'+encodeURIComponent(V),location.href)).then(r=>r.ok?r.json():null).then(j=>{
  if(j&&j.expirado){if(j.bloquear){linkExpirado()}else{V='';try{localStorage.removeItem('mlg-vend-'+D.pasta)}catch(e){}}return}
  if(j&&j.whatsapp)waNum=j.whatsapp;if(j&&j.nome){sellerName=j.nome;$('ctSeller').innerHTML='Seu pedido vai para <b>'+esc(j.nome)+'</b>, seu vendedor MLG.';$('ctSeller').hidden=false}}).catch(()=>{})}
-function localText(){const c=client();const T=totals();const L=[`*NOVO PEDIDO* — ${D.empresa}`,''];for(const[id,q]of Object.entries(cart)){const p=PK(id),sb=kp(id)[1];if(!p)continue;L.push(`• ${q}x ${p.nome}${sb?' ('+sb+')':''} — ${p.preco!=null?brl(p.preco*q):'sob consulta'}`)}
+function localText(){const c=client();const T=totals();const L=[`*NOVO PEDIDO* — ${D.empresa}`,''];for(const[id,q]of Object.entries(cart)){const p=PK(id),sb=kp(id)[1];if(!p)continue;L.push(`• ${q}x ${p.nome}${sb?' — *'+sb+'*':''} — ${p.preco!=null?brl(p.preco*q):'sob consulta'}`)}
   combos().filter(c=>c.valor).forEach(c=>L.push(`🔥 Desconto ${c.p.nome} (${comboTxt(c.p)}): − ${brl(c.valor)}`));
   brindes().filter(b=>b.ganhou).forEach(b=>L.push(`🎁 Brinde: ${b.ganhou>1?b.ganhou+'x ':''}${b.pr.brinde} (${b.pr.titulo})`));
   L.push('',`*Total: ${brl(T.t)}*`+(T.ask?' + itens sob consulta':''));if(T.kg)L.push('_Itens por kg: valor final conforme o peso._');L.push('',`*Cliente:* ${c.nome}`);[['Entrega',c.endereco],['Bairro/cidade',c.cidade],['Telefone',c.telefone],['Observação',c.obs]].forEach(([k,v])=>{if(v)L.push(`*${k}:* ${v}`)});L.push(`*Pagamento:* ${c.pagamento||'a combinar'}`);if(sellerName)L.push('',`Vendedor: ${sellerName}`);return L.join('\n')}
